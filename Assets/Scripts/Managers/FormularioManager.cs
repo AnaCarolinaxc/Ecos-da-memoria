@@ -29,25 +29,21 @@ public class FormularioManager : MonoBehaviour
     public GameObject prefabPergunta_upg;
     public Button btnEnviar_upg;
     public Button btnFechar_upg;
-    private FormularioData formularioData_upg;
 
     public GameObject popupFormulario_aog;
     public Transform containerPerguntas_aog;
     public GameObject prefabPergunta_aog;
     public Button btnEnviar_aog;
     public Button btnFechar_aog;
-    private FormularioData formularioData_aog;
 
+    [Header("Mensagens de feedback")]
+    public string mensagemSucesso = "Respostas enviadas com sucesso!";
+    public string mensagemErro = "Não foi possível enviar. Tente novamente.";
 
-private List<PerguntaItem> perguntaItems_aog = new List<PerguntaItem>();
-
-private List<PerguntaItem> perguntaItems_upg = new List<PerguntaItem>();
-
-    private FormularioData formularioData;
     private List<PerguntaItem> perguntaItems = new List<PerguntaItem>();
-
-    private FormularioData formularioData_pzg;
     private List<PerguntaItem> perguntaItems_pzg = new List<PerguntaItem>();
+    private List<PerguntaItem> perguntaItems_upg = new List<PerguntaItem>();
+    private List<PerguntaItem> perguntaItems_aog = new List<PerguntaItem>();
 
     void Start()
     {
@@ -68,25 +64,48 @@ private List<PerguntaItem> perguntaItems_upg = new List<PerguntaItem>();
         btnFechar_aog.onClick.AddListener(FecharFormulario_aog);
     }
 
+    // ------------------------------------------------------------------ Abrir / Fechar
+
     public void AbrirFormulario()
     {
         popupFormulario.SetActive(true);
         PlayFormSound();
-        StartCoroutine(CarregarEExibir());
+        StartCoroutine(CarregarEExibir(containerPerguntas, prefabPergunta, perguntaItems));
     }
 
-     public void AbrirFormulario_pzg()
+    public void AbrirFormulario_pzg()
     {
         popupFormulario_pzg.SetActive(true);
         PlayFormSound();
-        StartCoroutine(CarregarEExibir_pzg());
+        StartCoroutine(CarregarEExibir(containerPerguntas_pzg, prefabPergunta_pzg, perguntaItems_pzg));
     }
 
-    private IEnumerator CarregarEExibir()
+    public void AbrirFormulario_upg()
     {
-        foreach (Transform child in containerPerguntas)
+        popupFormulario_upg.SetActive(true);
+        PlayFormSound();
+        StartCoroutine(CarregarEExibir(containerPerguntas_upg, prefabPergunta_upg, perguntaItems_upg));
+    }
+
+    public void AbrirFormulario_aog()
+    {
+        popupFormulario_aog.SetActive(true);
+        PlayFormSound();
+        StartCoroutine(CarregarEExibir(containerPerguntas_aog, prefabPergunta_aog, perguntaItems_aog));
+    }
+
+    public void FecharFormulario()     { popupFormulario.SetActive(false);     StopFormSound(); }
+    public void FecharFormulario_pzg() { popupFormulario_pzg.SetActive(false); StopFormSound(); }
+    public void FecharFormulario_upg() { popupFormulario_upg.SetActive(false); StopFormSound(); }
+    public void FecharFormulario_aog() { popupFormulario_aog.SetActive(false); StopFormSound(); }
+
+    // ------------------------------------------------------------------ Carregar perguntas
+
+    private IEnumerator CarregarEExibir(Transform container, GameObject prefab, List<PerguntaItem> itens)
+    {
+        foreach (Transform child in container)
             Destroy(child.gameObject);
-        perguntaItems.Clear();
+        itens.Clear();
 
         string path = Path.Combine(Application.streamingAssetsPath, "questions.json");
 
@@ -99,65 +118,33 @@ private List<PerguntaItem> perguntaItems_upg = new List<PerguntaItem>();
         yield return null;
         #endif
 
-        formularioData = JsonUtility.FromJson<FormularioData>(json);
+        var data = JsonUtility.FromJson<FormularioData>(json);
 
-        foreach (var pergunta in formularioData.perguntas)
+        foreach (var pergunta in data.perguntas)
         {
-            GameObject obj = Instantiate(prefabPergunta, containerPerguntas);
+            GameObject obj = Instantiate(prefab, container);
             PerguntaItem item = obj.GetComponent<PerguntaItem>();
             item.Configurar(pergunta);
-            perguntaItems.Add(item);
+            itens.Add(item);
         }
     }
 
-    private IEnumerator CarregarEExibir_pzg()
-    {
-        foreach (Transform child in containerPerguntas_pzg)
-            Destroy(child.gameObject);
-        perguntaItems_pzg.Clear();
+    // ------------------------------------------------------------------ Enviar
 
-        string path = Path.Combine(Application.streamingAssetsPath, "questions.json");
+    void EnviarFormulario()     { if (Enviar(perguntaItems,     "resposta_memoria_")) FecharFormulario(); }
+    void EnviarFormulario_pzg() { if (Enviar(perguntaItems_pzg, "resposta_puzzle_"))  FecharFormulario_pzg(); }
+    void EnviarFormulario_upg() { if (Enviar(perguntaItems_upg, "resposta_word_"))    FecharFormulario_upg(); }
+    void EnviarFormulario_aog() { if (Enviar(perguntaItems_aog, "resposta_order_"))   FecharFormulario_aog(); }
 
-        #if UNITY_ANDROID && !UNITY_EDITOR
-        UnityWebRequest www = UnityWebRequest.Get(path);
-        yield return www.SendWebRequest();
-        string json = www.downloadHandler.text;
-        #else
-        string json = File.ReadAllText(path);
-        yield return null;
-        #endif
-
-        formularioData_pzg = JsonUtility.FromJson<FormularioData>(json);
-
-        foreach (var pergunta in formularioData_pzg.perguntas)
-        {
-            GameObject obj = Instantiate(prefabPergunta_pzg, containerPerguntas_pzg);
-            PerguntaItem item = obj.GetComponent<PerguntaItem>();
-            item.Configurar(pergunta);
-            perguntaItems_pzg.Add(item);
-        }
-    }
-
-    public void FecharFormulario()
-    {
-        popupFormulario.SetActive(false);
-        StopFormSound();
-    }
-
-     public void FecharFormulario_pzg()
-    {
-        popupFormulario_pzg.SetActive(false);
-        StopFormSound();
-    }
-
-
-    void EnviarFormulario()
+    // Monta, salva e mostra o aviso. Retorna true se deu certo
+    // (se falhar, o formulário continua aberto pra tentar de novo).
+    bool Enviar(List<PerguntaItem> itens, string prefixoArquivo)
     {
         RespostasData respostas = new RespostasData();
         respostas.dataHora = System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
         respostas.respostas = new List<Resposta>();
 
-        foreach (var item in perguntaItems)
+        foreach (var item in itens)
         {
             respostas.respostas.Add(new Resposta
             {
@@ -167,235 +154,42 @@ private List<PerguntaItem> perguntaItems_upg = new List<PerguntaItem>();
             });
         }
 
-        SalvarRespostas(respostas);
-        FecharFormulario();
+        bool ok = SalvarRespostas(respostas, prefixoArquivo);
+        ToastUI.Show(ok ? mensagemSucesso : mensagemErro, ok);
+        return ok;
     }
 
-    void EnviarFormulario_pzg()
+    bool SalvarRespostas(RespostasData respostas, string prefixoArquivo)
     {
-        RespostasData respostas = new RespostasData();
-        respostas.dataHora = System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
-        respostas.respostas = new List<Resposta>();
-
-        foreach (var item in perguntaItems_pzg)
+        try
         {
-            respostas.respostas.Add(new Resposta
-            {
-                perguntaId = item.pergunta.id,
-                textoPergunta = item.pergunta.texto,
-                respostaSelecionada = item.RespostaSelecionada()
-            });
+            string json = JsonUtility.ToJson(respostas, true);
+
+            #if UNITY_ANDROID && !UNITY_EDITOR
+            string pasta = "/storage/emulated/0/Download/EcosDaMemoria";
+            #else
+            string pasta = Path.Combine(Application.persistentDataPath, "Respostas");
+            #endif
+
+            if (!Directory.Exists(pasta))
+                Directory.CreateDirectory(pasta);
+
+            string nomeArquivo = prefixoArquivo +
+                System.DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".json";
+            string caminhoCompleto = Path.Combine(pasta, nomeArquivo);
+
+            File.WriteAllText(caminhoCompleto, json);
+            Debug.Log("Respostas salvas em: " + caminhoCompleto);
+            return true;
         }
-
-        SalvarRespostas_pzg(respostas);
-        FecharFormulario_pzg();
-    }
-
-
-    void SalvarRespostas(RespostasData respostas)
-{
-    string json = JsonUtility.ToJson(respostas, true);
-
-    #if UNITY_ANDROID && !UNITY_EDITOR
-    string pasta = "/storage/emulated/0/Download/EcosDaMemoria";
-    #else
-    string pasta = Path.Combine(Application.persistentDataPath, "Respostas");
-    #endif
-
-    if (!Directory.Exists(pasta))
-        Directory.CreateDirectory(pasta);
-
-    string nomeArquivo = "resposta_memoria_" +
-        System.DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".json";
-    string caminhoCompleto = Path.Combine(pasta, nomeArquivo);
-
-    File.WriteAllText(caminhoCompleto, json);
-    Debug.Log("Respostas salvas em: " + caminhoCompleto);
-}
-
-
-    void SalvarRespostas_pzg(RespostasData respostas)
-{
-    string json = JsonUtility.ToJson(respostas, true);
-
-    #if UNITY_ANDROID && !UNITY_EDITOR
-    string pasta = "/storage/emulated/0/Download/EcosDaMemoria";
-    #else
-    string pasta = Path.Combine(Application.persistentDataPath, "Respostas");
-    #endif
-    
-    Debug.Log($"[FormularioManager] Tentando salvar em: {pasta}");
-
-    if (!Directory.Exists(pasta))
-        Directory.CreateDirectory(pasta);
-
-    string nomeArquivo = "resposta_puzzle_" +
-        System.DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".json";
-    string caminhoCompleto = Path.Combine(pasta, nomeArquivo);
-
-    File.WriteAllText(caminhoCompleto, json);
-    Debug.Log("Respostas salvas em: " + caminhoCompleto);
-}
-
-public void AbrirFormulario_upg()
-{
-    popupFormulario_upg.SetActive(true);
-    PlayFormSound();
-    StartCoroutine(CarregarEExibir_upg());
-}
-
-private IEnumerator CarregarEExibir_upg()
-{
-    foreach (Transform child in containerPerguntas_upg)
-        Destroy(child.gameObject);
-    perguntaItems_upg.Clear();
-
-    string path = Path.Combine(Application.streamingAssetsPath, "questions.json");
-
-    #if UNITY_ANDROID && !UNITY_EDITOR
-    UnityWebRequest www = UnityWebRequest.Get(path);
-    yield return www.SendWebRequest();
-    string json = www.downloadHandler.text;
-    #else
-    string json = File.ReadAllText(path);
-    yield return null;
-    #endif
-
-    var data = JsonUtility.FromJson<FormularioData>(json);
-
-    foreach (var pergunta in data.perguntas)
-    {
-        GameObject obj = Instantiate(prefabPergunta_upg, containerPerguntas_upg);
-        PerguntaItem item = obj.GetComponent<PerguntaItem>();
-        item.Configurar(pergunta);
-        perguntaItems_upg.Add(item);
-    }
-}
-
-public void FecharFormulario_upg()
-{
-    popupFormulario_upg.SetActive(false);
-    StopFormSound();
-}
-
-void EnviarFormulario_upg()
-{
-    RespostasData respostas = new RespostasData();
-    respostas.dataHora = System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
-    respostas.respostas = new List<Resposta>();
-
-    foreach (var item in perguntaItems_upg)
-    {
-        respostas.respostas.Add(new Resposta
+        catch (System.Exception e)
         {
-            perguntaId = item.pergunta.id,
-            textoPergunta = item.pergunta.texto,
-            respostaSelecionada = item.RespostaSelecionada()
-        });
+            Debug.LogError("[FormularioManager] Falha ao salvar respostas: " + e);
+            return false;
+        }
     }
 
-    SalvarRespostas_upg(respostas);
-    FecharFormulario_upg();
-}
-
-void SalvarRespostas_upg(RespostasData respostas)
-{
-    string json = JsonUtility.ToJson(respostas, true);
-
-    #if UNITY_ANDROID && !UNITY_EDITOR
-    string pasta = "/storage/emulated/0/Download/EcosDaMemoria";
-    #else
-    string pasta = Path.Combine(Application.persistentDataPath, "Respostas");
-    #endif
-
-    if (!Directory.Exists(pasta))
-        Directory.CreateDirectory(pasta);
-
-    string nomeArquivo = "resposta_word_" +
-        System.DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".json";
-    File.WriteAllText(Path.Combine(pasta, nomeArquivo), json);
-    Debug.Log("Respostas salvas em: " + Path.Combine(pasta, nomeArquivo));
-}
-
-public void AbrirFormulario_aog()
-{
-    popupFormulario_aog.SetActive(true);
-    PlayFormSound();
-    StartCoroutine(CarregarEExibir_aog());
-}
-
-private IEnumerator CarregarEExibir_aog()
-{
-    foreach (Transform child in containerPerguntas_aog)
-        Destroy(child.gameObject);
-    perguntaItems_aog.Clear();
-
-    string path = Path.Combine(Application.streamingAssetsPath, "questions.json");
-
-    #if UNITY_ANDROID && !UNITY_EDITOR
-    UnityWebRequest www = UnityWebRequest.Get(path);
-    yield return www.SendWebRequest();
-    string json = www.downloadHandler.text;
-    #else
-    string json = File.ReadAllText(path);
-    yield return null;
-    #endif
-
-    var data = JsonUtility.FromJson<FormularioData>(json);
-
-    foreach (var pergunta in data.perguntas)
-    {
-        GameObject obj = Instantiate(prefabPergunta_aog, containerPerguntas_aog);
-        PerguntaItem item = obj.GetComponent<PerguntaItem>();
-        item.Configurar(pergunta);
-        perguntaItems_aog.Add(item);
-    }
-}
-
-public void FecharFormulario_aog()
-{
-    popupFormulario_aog.SetActive(false);
-    StopFormSound();
-}
-
-void EnviarFormulario_aog()
-{
-    RespostasData respostas = new RespostasData();
-    respostas.dataHora = System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
-    respostas.respostas = new List<Resposta>();
-
-    foreach (var item in perguntaItems_aog)
-    {
-        respostas.respostas.Add(new Resposta
-        {
-            perguntaId = item.pergunta.id,
-            textoPergunta = item.pergunta.texto,
-            respostaSelecionada = item.RespostaSelecionada()
-        });
-    }
-
-    SalvarRespostas_aog(respostas);
-    FecharFormulario_aog();
-}
-
-void SalvarRespostas_aog(RespostasData respostas)
-{
-    string json = JsonUtility.ToJson(respostas, true);
-
-    #if UNITY_ANDROID && !UNITY_EDITOR
-    string pasta = "/storage/emulated/0/Download/EcosDaMemoria";
-    #else
-    string pasta = Path.Combine(Application.persistentDataPath, "Respostas");
-    #endif
-
-    if (!Directory.Exists(pasta))
-        Directory.CreateDirectory(pasta);
-
-    string nomeArquivo = "resposta_order_" +
-        System.DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".json";
-    File.WriteAllText(Path.Combine(pasta, nomeArquivo), json);
-    Debug.Log("Respostas salvas em: " + Path.Combine(pasta, nomeArquivo));
-}
+    // ------------------------------------------------------------------ Áudio
 
     void PlayFormSound()
     {
