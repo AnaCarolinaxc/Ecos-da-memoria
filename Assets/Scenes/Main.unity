@@ -11331,7 +11331,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Acerte a ordem
+  m_text: Acerte a Ordem
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -12877,7 +12877,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Jogo da mem\xF3ria"
+  m_text: "Jogo da Mem\xF3ria"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -14104,7 +14104,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1938974652}
   m_HandleRect: {fileID: 1938974651}
   m_Direction: 0
-  m_Value: 0
+  m_Value: 1
   m_Size: 1
   m_NumberOfSteps: 0
   m_OnValueChanged:
@@ -18339,6 +18339,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ImagePicker
   gallery: {fileID: 1912002380}
   configProgressivo: {fileID: 1912002381}
+  limitarAoNecessario: 1
 --- !u!1 &1142544810
 GameObject:
   m_ObjectHideFlags: 0
@@ -25096,6 +25097,8 @@ MonoBehaviour:
   prefabPergunta_aog: {fileID: 1027298672}
   btnEnviar_aog: {fileID: 1469957284}
   btnFechar_aog: {fileID: 302596184}
+  mensagemSucesso: Respostas enviadas com sucesso!
+  mensagemErro: "N\xE3o foi poss\xEDvel enviar. Tente novamente."
 --- !u!4 &1518778535
 Transform:
   m_ObjectHideFlags: 0
