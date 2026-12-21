@@ -122,7 +122,7 @@ public class PerguntaItem : MonoBehaviour
             label.color = Color.black;
             label.alignment = TextAlignmentOptions.MidlineLeft;
             label.overflowMode = TextOverflowModes.Overflow;
-            label.enableWordWrapping = false;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
         }
 
         foreach (var t in toggles)

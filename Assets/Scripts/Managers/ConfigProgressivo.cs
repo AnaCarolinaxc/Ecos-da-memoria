@@ -38,7 +38,7 @@ public class ConfigProgressivo : MonoBehaviour
 
         // 2) tamanho do tabuleiro recomeça sem nada marcado
         if (tamanhoSelector == null)
-            tamanhoSelector = FindObjectOfType<BoardSizeSelectorBtns>(true);
+            tamanhoSelector = FindFirstObjectByType<BoardSizeSelectorBtns>(FindObjectsInactive.Include);
         if (tamanhoSelector != null)
             tamanhoSelector.ResetSelection();
 
