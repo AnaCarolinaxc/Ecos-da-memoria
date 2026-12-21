@@ -249,30 +249,34 @@ public class OrderBoard : MonoBehaviour
 
     // ---------------- física ----------------
 
-    void Update()
+ void Update()
     {
         if (!simulate) return;
 
-        acc += Mathf.Min(Time.deltaTime, 0.05f);
-        while (acc >= FixedDt)
-        {
-            Step(FixedDt);
-            acc -= FixedDt;
-        }
-
-        for (int i = 0; i < active.Count; i++)
-            active[i].ApplyPosition();
+        AdvancePhysics(active, arenaRect, Time.deltaTime, ref acc);
     }
 
-    // Verlet + projeção de posição: simples e estável para pilhas de bolas.
-    void Step(float dt)
+    internal void AdvancePhysics(List<OrderBall> balls, Rect bounds, float deltaTime, ref float accumulator)
     {
-        int n = active.Count;
+        accumulator += Mathf.Min(deltaTime, 0.05f);
+        while (accumulator >= FixedDt)
+        {
+            Step(balls, bounds, FixedDt);
+            accumulator -= FixedDt;
+        }
+
+        for (int i = 0; i < balls.Count; i++)
+            balls[i].ApplyPosition();
+    }
+
+    void Step(List<OrderBall> balls, Rect bounds, float dt)
+    {
+        int n = balls.Count;
         float g = gravity * dt * dt;
 
         for (int i = 0; i < n; i++)
         {
-            var b = active[i];
+            var b = balls[i];
             Vector2 vel = (b.pos - b.prev) * damping;
             b.prev = b.pos;
             b.pos += vel + new Vector2(0f, -g);
@@ -285,10 +289,10 @@ public class OrderBoard : MonoBehaviour
             // bola x bola
             for (int i = 0; i < n; i++)
             {
-                var a = active[i];
+                var a = balls[i];
                 for (int j = i + 1; j < n; j++)
                 {
-                    var c = active[j];
+                    var c = balls[j];
                     Vector2 d = c.pos - a.pos;
                     float minD = a.radius + c.radius;
                     float sq = d.sqrMagnitude;
@@ -307,10 +311,10 @@ public class OrderBoard : MonoBehaviour
             // paredes e chão
             for (int i = 0; i < n; i++)
             {
-                var b = active[i];
-                float minX = arenaRect.xMin + b.radius;
-                float maxX = arenaRect.xMax - b.radius;
-                float minY = arenaRect.yMin + b.radius;
+                var b = balls[i];
+                float minX = bounds.xMin + b.radius;
+                float maxX = bounds.xMax - b.radius;
+                float minY = bounds.yMin + b.radius;
 
                 if (b.pos.x < minX) { b.pos.x = minX; b.touched = true; }
                 else if (b.pos.x > maxX) { b.pos.x = maxX; b.touched = true; }
@@ -321,19 +325,19 @@ public class OrderBoard : MonoBehaviour
 
         for (int i = 0; i < n; i++)
         {
-            var b = active[i];
-            float minY = arenaRect.yMin + b.radius;
+            var b = balls[i];
+            float minY = bounds.yMin + b.radius;
 
-            // quicar no chão (só se a batida for forte o bastante)
+            // quicar no chão
             if (b.pos.y <= minY + 0.01f && b.vyBefore < -BounceThreshold)
                 b.prev.y = b.pos.y + b.vyBefore * restitution;
 
             if (b.touched)
             {
-                // atrito: tira um pouco da velocidade de quem está encostado
+                // atrito
                 b.prev = Vector2.Lerp(b.prev, b.pos, contactDamp);
 
-                // evita ficar "deslizando" bem devagar
+                // evita ficar deslizando bem devagar
                 if ((b.pos - b.prev).sqrMagnitude < 0.0009f) b.prev = b.pos;
             }
         }

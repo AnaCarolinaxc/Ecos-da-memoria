@@ -41,7 +41,7 @@ public class StartGameButton : MonoBehaviour
 
         uiRouter.ShowPlaying();
 
-        var gb = FindObjectOfType<GameBoard>(true);
+        var gb = FindFirstObjectByType<GameBoard>(FindObjectsInactive.Include);         
         if (gb == null) { Debug.LogError("GameBoard não encontrado na cena!"); return; }
 
         gb.StartGame();
